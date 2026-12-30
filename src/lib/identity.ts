@@ -3,8 +3,14 @@ import { ApiError } from './api';
 export type Provider = 'google' | 'apple';
 export const names = { google: 'Google', apple: 'Apple' };
 export const base = '/api/v2/auth';
-export type Visitor = { email: string; name?: string; provider?: Provider; linked?: boolean };
-export type Session = { account_id: string; email: string; provider: Provider; linked: boolean };
+type Profile = { email: string; name?: string; surname?: string | null; role?: string };
+export type Visitor = Profile & (
+  | { provider: Provider; account_id: string; linked: boolean }
+  | { provider?: never; linked?: never; account_id?: never }
+);
+export type Session = Omit<Profile, 'name'> & {
+  account_id: string; provider: Provider; linked: boolean; name: string | null;
+};
 export type Pending = {
   email: string;
   provider: Provider;
@@ -40,6 +46,11 @@ export const identity = {
     return (['google', 'apple'] as const).filter(p => providers.includes(p));
   },
   session,
+  updateProfile: (account_id: string, name: string, surname: string) =>
+    web<Session>('/profile', {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ account_id, name, surname }),
+    }),
   pending: () => web<Pending>('/pending'),
   link: (bearer?: string) => web<void>('/link', {
     method: 'POST', headers: bearer ? { Authorization: 'Bearer ' + bearer } : {},
@@ -47,9 +58,18 @@ export const identity = {
   logout: () => web<void>('/logout', { method: 'POST' }),
 };
 
-export const visitor = (s: Session): Visitor => ({
-  email: s.email, name: s.email.split('@')[0], provider: s.provider, linked: s.linked,
-});
+export const visitor = (s: Session): Visitor => ({ ...s, name: s.name || undefined });
+
+// Offer a draft only for a clear two-part address. Never persist a guess on login.
+export function suggestNames(email: string, locale: string) {
+  const [address, domain] = email.toLowerCase().split('@');
+  const parts = address.split('+')[0].split(/[._-]/);
+  const generic = /^(admin|contact|customer|help|hello|info|mail|nct|no|noreply|office|sales|service|support|team|test|destek|iletisim|bilgi|satis)$/;
+  if (domain === 'privaterelay.appleid.com' || parts.length !== 2 ||
+      parts.some(part => !/^\p{L}{2,40}$/u.test(part) || generic.test(part))) return null;
+  const [name, surname] = parts.map(part => part[0].toLocaleUpperCase(locale) + part.slice(1));
+  return { name, surname };
+}
 
 export function safeReturn(value: string | null): string | null {
   if (!value) return null;

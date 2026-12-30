@@ -1805,6 +1805,9 @@
     "backToLogin": "Zurück zur Anmeldung"
   },
   "profile": {
+    "complete": "Profil vervollständigen",
+    "review": "Bitte prüfen Sie den aus Ihrer E-Mail-Adresse abgeleiteten Namensvorschlag vor dem Speichern.",
+    "enter": "Bitte geben Sie Ihren Vor- und Nachnamen ein.",
     "loading": "Wird geladen …",
     "pageTitle": "Mein Konto",
     "pageSubtitle": "Verwalten Sie Ihre persönlichen Angaben und aktualisieren Sie Ihr Passwort.",

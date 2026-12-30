@@ -1805,6 +1805,9 @@
     "backToLogin": "Back to Sign In"
   },
   "profile": {
+    "complete": "Complete your profile",
+    "review": "We suggested a name from your email address. Check it before saving.",
+    "enter": "Please enter your first and last name.",
     "loading": "Loading...",
     "pageTitle": "My Account",
     "pageSubtitle": "Manage your personal information and update your password.",

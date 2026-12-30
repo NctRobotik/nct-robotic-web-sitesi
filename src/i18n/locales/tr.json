@@ -1805,6 +1805,9 @@
     "backToLogin": "Giriş ekranına geri dön"
   },
   "profile": {
+    "complete": "Profilinizi tamamlayın",
+    "review": "E-posta adresinizden önerdiğimiz adı ve soyadı kontrol edin. Kaydetmeden önce değiştirebilirsiniz.",
+    "enter": "Lütfen adınızı ve soyadınızı girin.",
     "loading": "Yükleniyor...",
     "pageTitle": "Hesabım",
     "pageSubtitle": "Kişisel bilgilerinizi yönetin ve şifrenizi güncelleyin.",

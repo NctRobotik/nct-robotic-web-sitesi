@@ -49,7 +49,9 @@ export function LoginPage() {
         if (session) {
           if (!match || !match.methods.includes(session.provider) ||
               session.email.toLowerCase() !== match.email.toLowerCase() || session.provider === match.provider) {
-            finishLogin(target);
+            // Direct first-time sign-ins can complete their profile here. Keep
+            // explicit application return destinations and linking flows intact.
+            finishLogin(target || (!session.name ? '/profile' : null));
             return;
           }
           setProof({});
