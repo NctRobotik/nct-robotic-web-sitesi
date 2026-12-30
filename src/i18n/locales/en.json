@@ -1,4 +1,26 @@
 {
+  "social": {
+    "continue": "Continue with {{provider}}",
+    "or": "or",
+    "exists": "You already have an account",
+    "recover": "Sign in to your NCT account. If you can’t remember your password, select “Forgot password”.",
+    "original": "Sign in using the method you originally used to create this account.",
+    "hint": "After signing in, you can link your {{provider}} account.",
+    "other": "Use another account",
+    "linkTitle": "Link your {{provider}} account",
+    "confirm": "Would you also like to sign in to this account with {{provider}}?",
+    "link": "Link my account",
+    "skip": "Continue without linking",
+    "resend": "Resend verification code",
+    "cancelled": "Sign-in canceled. You can try again.",
+    "failed": "Sign-in failed. Please try again.",
+    "expired": "The link has expired. Please try Google or Apple again.",
+    "bad": "Incorrect email or password.",
+    "verify": "Verify your email address first.",
+    "linkFailed": "Unable to link accounts. You can continue with your existing account.",
+    "signedIn": "Signed in with {{provider}}",
+    "connected": "Linked to your NCT account."
+  },
   "navigation": {
     "home": "Home",
     "products": "Products",

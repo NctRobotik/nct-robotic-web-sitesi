@@ -1,4 +1,26 @@
 {
+  "social": {
+    "continue": "{{provider}} ile devam et",
+    "or": "veya",
+    "exists": "Zaten bir hesabınız var",
+    "recover": "NCT hesabınıza giriş yapın. Şifrenizi hatırlamıyorsanız “Şifremi Unuttum”u seçin.",
+    "original": "Önce hesabınızı oluşturduğunuz yöntemle giriş yapın.",
+    "hint": "Giriş yaptıktan sonra {{provider}} hesabınızı bağlayabilirsiniz.",
+    "other": "Başka bir hesap kullan",
+    "linkTitle": "{{provider}} hesabınızı bağlayın",
+    "confirm": "Bu hesaba bundan sonra {{provider}} ile de giriş yapmak ister misiniz?",
+    "link": "Hesabımı bağla",
+    "skip": "Bağlamadan devam et",
+    "resend": "Doğrulama kodunu tekrar gönder",
+    "cancelled": "Giriş iptal edildi. Tekrar deneyebilirsiniz.",
+    "failed": "Giriş tamamlanamadı. Lütfen tekrar deneyin.",
+    "expired": "Bağlantı süresi doldu. Google veya Apple ile tekrar deneyin.",
+    "bad": "E-posta veya şifre hatalı.",
+    "verify": "Önce e-posta adresinizi doğrulayın.",
+    "linkFailed": "Hesaplar bağlanamadı. Mevcut hesabınızla devam edebilirsiniz.",
+    "signedIn": "{{provider}} ile giriş yapıldı",
+    "connected": "NCT hesabınıza bağlı."
+  },
   "navigation": {
     "home": "Ana Sayfa",
     "products": "Ürünlerimiz",

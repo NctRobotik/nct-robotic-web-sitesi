@@ -21,7 +21,7 @@ function extractDetail(body: unknown): string | null {
   return null;
 }
 
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? "/api" : "https://api.nctrobotic.com/api");
+export const API_BASE_URL = import.meta.env.MODE === 'staging' ? '/api' : import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? "/api" : "https://api.nctrobotic.com/api");
 
 export function getApiUrl(path: string): string {
   const base = API_BASE_URL.endsWith("/") ? API_BASE_URL.slice(0, -1) : API_BASE_URL;

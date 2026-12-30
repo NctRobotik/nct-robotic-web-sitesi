@@ -5,12 +5,16 @@ import { User, KeyRound, CheckCircle2, AlertCircle } from 'lucide-react';
 import { api, ApiError } from '../lib/api';
 import { User as UserType } from '../lib/types';
 
+import { names, Visitor } from '../lib/identity';
+import { ProviderIcon } from './ProviderButtons';
+
 interface ProfilePageProps {
-  user: { email: string; name?: string } | null;
+  checkingAuth: boolean;
+  user: Visitor | null;
   onUserUpdate: (user: { email: string; name?: string } | null) => void;
 }
 
-export const ProfilePage: React.FC<ProfilePageProps> = ({ user, onUserUpdate }) => {
+export const ProfilePage: React.FC<ProfilePageProps> = ({ user, onUserUpdate, checkingAuth }) => {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const [fullUser, setFullUser] = useState<UserType | null>(null);
@@ -36,6 +40,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ user, onUserUpdate }) 
     window.scrollTo(0, 0);
 
     // If not logged in, redirect to login page
+    if (checkingAuth || user?.provider) return;
     if (!user) {
       navigate('/login');
       return;
@@ -49,7 +54,6 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ user, onUserUpdate }) 
         setSurname(data.surname || '');
       } catch (err) {
         console.error('Failed to load profile:', err);
-        localStorage.removeItem('nct_user');
         onUserUpdate(null);
         navigate('/login');
       } finally {
@@ -62,7 +66,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ user, onUserUpdate }) 
     };
 
     loadProfile();
-  }, [user, navigate]);
+  }, [user, navigate, checkingAuth, onUserUpdate]);
 
   const handleUpdateProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -125,7 +129,23 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({ user, onUserUpdate }) 
     }
   };
 
-  if (loading) {
+  if (user?.provider && !checkingAuth) {
+    return (
+      <div className="min-h-[65vh] bg-slate-50 px-6 py-16">
+        <section className="mx-auto max-w-lg space-y-5 rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+          <h1 className="text-3xl font-black text-[#111827]">{t('profile.pageTitle')}</h1>
+          <p className="break-all text-slate-700" dir="auto">{user.email}</p>
+          <p className="flex gap-3 items-center text-sm font-medium">
+            <ProviderIcon provider={user.provider} />
+            {t('social.signedIn', { provider: names[user.provider] })}
+          </p>
+          {user.linked && <p className="text-sm text-slate-500">{t('social.connected')}</p>}
+        </section>
+      </div>
+    );
+  }
+
+  if (loading || checkingAuth) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50">
         <div className="text-slate-500 font-medium text-sm">{t('profile.loading')}</div>

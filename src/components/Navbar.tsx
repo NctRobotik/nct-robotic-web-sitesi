@@ -14,6 +14,7 @@ interface NavbarProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
   user: { email: string; name?: string } | null;
+  checkingAuth: boolean;
   onLogout: () => void;
 }
 
@@ -23,6 +24,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   activeTab,
   setActiveTab,
   user,
+  checkingAuth,
   onLogout,
 }) => {
   const navigate = useNavigate();
@@ -144,7 +146,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             {/* Circular User/Account Icon */}
             <div className="relative" ref={dropdownRef}>
-              {user ? (
+              {checkingAuth ? <span className="inline-block h-9 w-9 rounded-full bg-slate-100 animate-pulse" /> : user ? (
                 <>
                   <button
                     onClick={() => setDropdownOpen(!dropdownOpen)}
@@ -234,7 +236,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </a>
             
             {/* Mobile User Icon */}
-            {user ? (
+            {checkingAuth ? <span className="inline-block h-9 w-9 rounded-full bg-slate-100 animate-pulse" /> : user ? (
               <a
                 href="/profile"
                 onClick={(e) => {
@@ -295,7 +297,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             })}
           </div>
           <div className="pt-3 border-t border-[#E5E7EB] flex flex-col gap-3">
-            {user ? (
+            {checkingAuth ? <span className="inline-block h-9 w-9 rounded-full bg-slate-100 animate-pulse" /> : user ? (
               <>
                 <div className="px-4 py-1 flex flex-col text-left rtl:text-right">
                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">{t('account.account')}</span>

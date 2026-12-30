@@ -12,7 +12,8 @@ export const ForgotPasswordPage: React.FC = () => {
   const queryParams = new URLSearchParams(location.search);
   const redirectUri = queryParams.get('redirect_uri');
 
-  const [email, setEmail] = useState('');
+  const linking = queryParams.get('link') === '1';
+  const [email, setEmail] = useState<string>(linking ? location.state?.email || '' : '');
   const [code, setCode] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -68,7 +69,7 @@ export const ForgotPasswordPage: React.FC = () => {
     }
   };
 
-  const loginLink = redirectUri
+  const loginLink = linking ? '/login?status=account_exists' : redirectUri
     ? `/login?redirect_uri=${encodeURIComponent(redirectUri)}`
     : '/login';
 

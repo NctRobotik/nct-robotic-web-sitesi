@@ -11,7 +11,8 @@ export const VerifyEmailPage: React.FC = () => {
 
   // Extract email and redirect_uri from URL query params
   const queryParams = new URLSearchParams(location.search);
-  const initialEmail = queryParams.get('email') || '';
+  const linking = queryParams.get('link') === '1';
+  const initialEmail = (linking ? location.state?.email : queryParams.get('email')) || '';
   const redirectUri = queryParams.get('redirect_uri');
 
   const [email, setEmail] = useState(initialEmail);
@@ -42,7 +43,7 @@ export const VerifyEmailPage: React.FC = () => {
       // Redirect to login page on success, preserving redirect_uri
       const encodedRedirect = redirectUri ? `?redirect_uri=${encodeURIComponent(redirectUri)}` : '';
       const verifiedParam = redirectUri ? '&verified=true' : '?verified=true';
-      navigate(`/login${encodedRedirect}${verifiedParam}`);
+      navigate(linking ? '/login?status=account_exists&verified=true' : `/login${encodedRedirect}${verifiedParam}`);
     } catch (err) {
       if (err instanceof ApiError) {
         setError(err.message);
@@ -80,7 +81,7 @@ export const VerifyEmailPage: React.FC = () => {
     }
   };
 
-  const loginLink = redirectUri
+  const loginLink = linking ? '/login?status=account_exists' : redirectUri
     ? `/login?redirect_uri=${encodeURIComponent(redirectUri)}`
     : '/login';
 

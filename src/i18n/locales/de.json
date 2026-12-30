@@ -1,4 +1,26 @@
 {
+  "social": {
+    "continue": "Mit {{provider}} fortfahren",
+    "or": "oder",
+    "exists": "Sie haben bereits ein Konto",
+    "recover": "Melden Sie sich mit Ihrem NCT-Konto an. Bei Bedarf wählen Sie „Passwort vergessen“.",
+    "original": "Melden Sie sich mit der Methode an, mit der Sie das Konto erstellt haben.",
+    "hint": "Danach können Sie Ihr {{provider}}-Konto verknüpfen.",
+    "other": "Anderes Konto verwenden",
+    "linkTitle": "{{provider}}-Konto verknüpfen",
+    "confirm": "Möchten Sie sich künftig auch mit {{provider}} anmelden?",
+    "link": "Konto verknüpfen",
+    "skip": "Ohne Verknüpfung fortfahren",
+    "resend": "Bestätigungscode erneut senden",
+    "cancelled": "Anmeldung abgebrochen. Versuchen Sie es erneut.",
+    "failed": "Anmeldung fehlgeschlagen. Bitte erneut versuchen.",
+    "expired": "Der Link ist abgelaufen. Versuchen Sie es erneut mit Google oder Apple.",
+    "bad": "E-Mail oder Passwort ist falsch.",
+    "verify": "Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse.",
+    "linkFailed": "Verknüpfung fehlgeschlagen. Sie können Ihr bestehendes Konto weiter nutzen.",
+    "signedIn": "Mit {{provider}} angemeldet",
+    "connected": "Mit Ihrem NCT-Konto verknüpft."
+  },
   "navigation": {
     "home": "Startseite",
     "products": "Unsere Produkte",

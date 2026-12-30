@@ -24,6 +24,7 @@ import { LegalModal } from './components/LegalModal';
 import { PRODUCTS_LIST } from './data/nctData';
 import { NCT_VIDEOS, FEATURED_NCT_VIDEOS } from './data/videoData';
 
+import { identity, visitor, safeReturn, Visitor } from './lib/identity';
 import { LoginPage } from './components/LoginPage';
 import { SignupPage } from './components/SignupPage';
 import { VerifyEmailPage } from './components/VerifyEmailPage';
@@ -79,7 +80,7 @@ const parsePathname = (pathname: string) => {
   if (cleanPath === 'quote' || cleanPath === 'teklif' || cleanPath === 'angebot' || cleanPath === 'zapros-ceny') {
     return { tab: 'home', productId: null, isContact: false, isQuote: true, isUrunlerimizPage: false, isVideoGallery: false };
   }
-  if (cleanPath === 'login' || cleanPath === 'signup' || cleanPath === 'forgot-password' || cleanPath === 'reset-password' || cleanPath === 'verify-email') {
+  if (cleanPath === 'login' || cleanPath === 'login/complete' || cleanPath === 'signup' || cleanPath === 'forgot-password' || cleanPath === 'reset-password' || cleanPath === 'verify-email') {
     return { tab: 'auth', productId: null, isContact: false, isQuote: false, isUrunlerimizPage: false, isVideoGallery: false };
   }
   if (cleanPath === 'profile' || cleanPath === 'hesabim') {
@@ -106,53 +107,41 @@ export default function App() {
   const isProgrammaticNavRef = useRef(false);
 
   const [activeTab, setActiveTab] = useState<string>('home');
-  const [user, setUser] = useState<{ email: string; name?: string } | null>(() => {
-    const saved = localStorage.getItem('nct_user');
-    if (saved) {
-      try {
-        return JSON.parse(saved);
-      } catch (e) {
-        return null;
-      }
-    }
-    return null;
-  });
+  const [user, setUser] = useState<Visitor | null>(null);
+  const [checkingAuth, setCheckingAuth] = useState(true);
 
   useEffect(() => {
-    const fetchUser = async () => {
+    let active = true;
+    async function restore() {
       try {
-        const me = await api.me();
+        // Email sessions must remain usable when the optional web identity service is offline.
+        const social = await identity.session().catch(() => null);
+        const me = social ? visitor(social) : await api.me();
+        if (!active) return;
         setUser(me);
-        localStorage.setItem('nct_user', JSON.stringify({ email: me.email, name: me.name }));
-
-        // Check and execute auto-redirection if redirect_uri is specified
-        const queryParams = new URLSearchParams(window.location.search);
-        const redirectUri = queryParams.get('redirect_uri');
-        if (redirectUri) {
-          window.location.href = redirectUri;
+        const query = new URLSearchParams(window.location.search);
+        const target = safeReturn(query.get('redirect_uri'));
+        if (target && window.location.pathname === '/login' && !query.has('status')) {
+          window.location.replace(target);
         }
-      } catch (e) {
-        // Clear user state if api.me() fails (unauthorized / cookie expired)
-        localStorage.removeItem('nct_user');
-        setUser(null);
+      } catch {
+        if (active) setUser(null);
+      } finally {
+        if (active) setCheckingAuth(false);
       }
-    };
-
-    const savedUser = localStorage.getItem('nct_user');
-    if (savedUser) {
-      fetchUser();
     }
+    void restore();
+    return () => { active = false; };
   }, []);
 
   const handleLogout = async () => {
     try {
-      await api.signOut();
-    } catch (err) {
-      console.error('Logout error:', err);
+      await Promise.all([api.signOut(), user?.provider ? identity.logout() : Promise.resolve()]);
+      setUser(null);
+      navigate('/');
+    } catch {
+      window.location.reload();
     }
-    localStorage.removeItem('nct_user');
-    setUser(null);
-    navigate('/');
   };
   const [isUrunlerimizPage, setIsUrunlerimizPage] = useState<boolean>(false);
   const [quoteModalOpen, setQuoteModalOpen] = useState<boolean>(false);
@@ -442,7 +431,7 @@ export default function App() {
         onOpenQuote={() => handleOpenQuote()}
         onOpenContact={() => handleOpenContact()}
         user={user}
-        onLogout={handleLogout}
+        onLogout={handleLogout} checkingAuth={checkingAuth}
       />
 
       {/* Main Content Area */}
@@ -450,10 +439,11 @@ export default function App() {
         <Routes>
           <Route path="/profil-metodolojisi" element={<ProfileMethodologyPage />} />
           <Route path="/profile-methodology" element={<ProfileMethodologyPage />} />
-          <Route path="/login" element={<LoginPage onLoginSuccess={setUser} />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/login/complete" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
-          <Route path="/profile" element={<ProfilePage user={user} onUserUpdate={setUser} />} />
-          <Route path="/hesabim" element={<ProfilePage user={user} onUserUpdate={setUser} />} />
+          <Route path="/profile" element={<ProfilePage user={user} onUserUpdate={setUser} checkingAuth={checkingAuth} />} />
+          <Route path="/hesabim" element={<ProfilePage user={user} onUserUpdate={setUser} checkingAuth={checkingAuth} />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/verify-email" element={<VerifyEmailPage />} />
