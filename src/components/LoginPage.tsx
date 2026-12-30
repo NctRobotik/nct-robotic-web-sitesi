@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation, Link, useNavigate } from 'react-router-dom';
 import { AuthLayout, FormInput, PasswordInput, AuthButton, AuthError } from './AuthComponents';
@@ -15,7 +15,12 @@ export function LoginPage() {
   const status = params.get('status');
   const complete = location.pathname === '/login/complete';
   const recovering = status === 'account_exists';
-  const target = safeReturn(params.get('redirect_uri')) || (complete || recovering ? savedReturn() : null);
+  // finishLogin clears sessionStorage before the browser leaves. Preserve this
+  // navigation's destination across state updates while that redirect is in flight.
+  const target = useMemo(() =>
+    safeReturn(new URLSearchParams(location.search).get('redirect_uri')) ||
+      (complete || recovering ? savedReturn() : null),
+    [location.key, location.search, complete, recovering]);
   const [providers, setProviders] = useState<Provider[]>([]);
   const [pending, setPending] = useState<Pending | null>(null);
   const [proof, setProof] = useState<{ bearer?: string } | null>(null);
